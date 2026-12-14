@@ -161,10 +161,10 @@ class MiniGame {
     const brickWidth = Math.floor((availableWidth - totalGaps) / this.brickCols);
 
     const rowConfigs = [
-      { color: '#ffaa00', hits: 1, pts: 250, label: 'QUANTUM', powerUp: 'laser' },
-      { color: '#a855f7', hits: 2, pts: 200, label: 'AI CORE', powerUp: 'fireball' },
-      { color: '#00f0ff', hits: 1, pts: 150, label: 'FULLSTACK', powerUp: 'expand' },
-      { color: '#00ff66', hits: 1, pts: 100, label: 'SECURITY', powerUp: 'life' }
+      { color: '#2563EB', hits: 1, pts: 250, label: 'CORE', powerUp: 'laser' },
+      { color: '#3B82F6', hits: 2, pts: 200, label: 'AI CORE', powerUp: 'fireball' },
+      { color: '#60A5FA', hits: 1, pts: 150, label: 'FULLSTACK', powerUp: 'expand' },
+      { color: '#94A3B8', hits: 1, pts: 100, label: 'SYSTEM', powerUp: 'life' }
     ];
 
     for (let r = 0; r < this.brickRows; r++) {
@@ -609,12 +609,12 @@ class MiniGame {
   }
 
   render() {
-    // 1. Dark Futuristic Arena Canvas
-    this.ctx.fillStyle = '#02050f';
+    // 1. Bright Pearl White Arena Canvas
+    this.ctx.fillStyle = '#F7F8FC';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // Subtle Circuit Background Grid
-    this.ctx.strokeStyle = 'rgba(168, 85, 247, 0.08)';
+    // Subtle Silver-Blue Architectural Grid
+    this.ctx.strokeStyle = 'rgba(200, 208, 220, 0.45)';
     this.ctx.lineWidth = 1;
     for (let x = 20; x < this.canvas.width; x += 40) {
       this.ctx.beginPath();
@@ -674,7 +674,7 @@ class MiniGame {
       this.ctx.roundRect(-16, -10, 32, 20, 6);
       this.ctx.fill();
 
-      this.ctx.fillStyle = '#030712';
+      this.ctx.fillStyle = '#ffffff';
       this.ctx.font = 'bold 9px monospace';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
@@ -684,8 +684,8 @@ class MiniGame {
     }
 
     // 4. Render Lasers
-    this.ctx.fillStyle = '#ffaa00';
-    this.ctx.shadowColor = '#ffaa00';
+    this.ctx.fillStyle = '#2563EB';
+    this.ctx.shadowColor = '#A9D5FF';
     this.ctx.shadowBlur = 8;
     for (let l of this.lasers) {
       this.ctx.fillRect(l.x - 2, l.y, 4, 12);
@@ -695,8 +695,8 @@ class MiniGame {
     // 5. Render Ball Trail & Ball
     for (let i = 0; i < this.ball.trail.length; i++) {
       const tr = this.ball.trail[i];
-      const alpha = (i / this.ball.trail.length) * 0.45;
-      const color = this.ball.fireball ? '255, 120, 0' : '0, 240, 255';
+      const alpha = (i / this.ball.trail.length) * 0.35;
+      const color = this.ball.fireball ? '2, 132, 199' : '37, 99, 235';
       this.ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(2)})`;
       this.ctx.beginPath();
       this.ctx.arc(tr.x, tr.y, this.ball.radius * 0.8, 0, Math.PI * 2);
@@ -705,9 +705,9 @@ class MiniGame {
 
     // Ball Core
     this.ctx.save();
-    this.ctx.shadowColor = this.ball.fireball ? '#ff7700' : '#00f0ff';
-    this.ctx.shadowBlur = this.ball.fireball ? 16 : 10;
-    this.ctx.fillStyle = this.ball.fireball ? '#ffaa00' : '#ffffff';
+    this.ctx.shadowColor = '#A9D5FF';
+    this.ctx.shadowBlur = this.ball.fireball ? 14 : 8;
+    this.ctx.fillStyle = this.ball.fireball ? '#0284C7' : '#111827';
     this.ctx.beginPath();
     this.ctx.arc(this.ball.x, this.ball.y, this.ball.radius, 0, Math.PI * 2);
     this.ctx.fill();
@@ -717,9 +717,9 @@ class MiniGame {
     this.ctx.save();
     this.ctx.translate(this.paddle.x, this.paddle.y);
 
-    const padColor = this.powerUpState.expandTimer > 0 ? '#00f0ff' : (this.powerUpState.laserTimer > 0 ? '#ffaa00' : '#a855f7');
-    this.ctx.shadowColor = padColor;
-    this.ctx.shadowBlur = 12;
+    const padColor = this.powerUpState.expandTimer > 0 ? '#0284C7' : (this.powerUpState.laserTimer > 0 ? '#111827' : '#2563EB');
+    this.ctx.shadowColor = 'rgba(37, 99, 235, 0.35)';
+    this.ctx.shadowBlur = 10;
 
     // Paddle Body
     this.ctx.fillStyle = padColor;
@@ -760,18 +760,18 @@ class MiniGame {
     this.ctx.globalAlpha = 1.0;
 
     // 9. On-Screen Live Status (Shields & Power-up)
-    this.ctx.font = '10px monospace';
-    this.ctx.fillStyle = '#00ff88';
+    this.ctx.font = 'bold 10px monospace';
+    this.ctx.fillStyle = '#111827';
     this.ctx.textAlign = 'left';
     let shieldStr = 'SHIELDS: ';
-    for (let s = 0; s < this.lives; s++) shieldStr += '❤️ ';
+    for (let s = 0; s < this.lives; s++) shieldStr += '● ';
     this.ctx.fillText(shieldStr, 16, 20);
 
     if (this.ball.stuck && this.isPlaying) {
-      this.ctx.fillStyle = '#00f0ff';
+      this.ctx.fillStyle = '#2563EB';
       this.ctx.font = 'bold 11px monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText('[ CLICK OR PRESS SPACE TO LAUNCH SPHERE ]', this.canvas.width / 2, this.canvas.height - 70);
+      this.ctx.fillText('[ CLICK OR PRESS SPACE TO LAUNCH ]', this.canvas.width / 2, this.canvas.height - 70);
     }
   }
 }
@@ -876,7 +876,7 @@ class DataVisualizer {
   draw() {
     this.animProgress = Math.min(1, this.animProgress + 0.06);
 
-    this.ctx.fillStyle = '#02050f';
+    this.ctx.fillStyle = '#F7F8FC';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     const pad = 36;
@@ -884,7 +884,7 @@ class DataVisualizer {
     const h = this.canvas.height - pad * 2;
 
     // Grid
-    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    this.ctx.strokeStyle = 'rgba(200, 208, 220, 0.55)';
     this.ctx.lineWidth = 1;
     for (let y = 0; y <= 4; y++) {
       const gy = pad + (h / 4) * y;
@@ -903,20 +903,20 @@ class DataVisualizer {
         const barH = d.val * h * this.animProgress;
         const by = pad + h - barH;
 
-        this.ctx.fillStyle = '#00f0ff';
+        this.ctx.fillStyle = '#2563EB';
         this.ctx.fillRect(bx, by, barWidth, barH);
 
-        this.ctx.fillStyle = '#00f0ff';
-        this.ctx.font = '9px "JetBrains Mono"';
+        this.ctx.fillStyle = '#111827';
+        this.ctx.font = 'bold 9px "JetBrains Mono"';
         this.ctx.fillText((d.val * 100).toFixed(0) + '%', bx, by - 6);
 
-        this.ctx.fillStyle = '#8b9bb4';
+        this.ctx.fillStyle = '#64748B';
         this.ctx.font = '8px "JetBrains Mono"';
         this.ctx.fillText(d.label.slice(0, 6), bx - 2, pad + h + 14);
       });
 
     } else if (this.currentMode === 'session') {
-      this.ctx.strokeStyle = '#00ff66';
+      this.ctx.strokeStyle = '#2563EB';
       this.ctx.lineWidth = 2.5;
       this.ctx.beginPath();
 
@@ -932,9 +932,9 @@ class DataVisualizer {
       this.dataPoints.forEach((d, i) => {
         const px = pad + i * step;
         const py = pad + h - d.focus * h * this.animProgress;
-        this.ctx.fillStyle = '#00ff66';
+        this.ctx.fillStyle = '#2563EB';
         this.ctx.beginPath();
-        this.ctx.arc(px, py, 3, 0, Math.PI * 2);
+        this.ctx.arc(px, py, 3.5, 0, Math.PI * 2);
         this.ctx.fill();
       });
 
@@ -943,9 +943,9 @@ class DataVisualizer {
         const px = pad + (d.x / 100) * w;
         const py = pad + h - (d.y / 100) * h * this.animProgress;
 
-        this.ctx.fillStyle = d.isAnomaly ? '#ff0055' : '#00f0ff';
+        this.ctx.fillStyle = d.isAnomaly ? '#DC2626' : '#2563EB';
         this.ctx.beginPath();
-        this.ctx.arc(px, py, d.isAnomaly ? 5 : 3, 0, Math.PI * 2);
+        this.ctx.arc(px, py, d.isAnomaly ? 5 : 3.5, 0, Math.PI * 2);
         this.ctx.fill();
       });
     }
@@ -962,9 +962,84 @@ class DataVisualizer {
 let miniGame = null;
 let dataVisualizer = null;
 
+function initApexCarGameHost() {
+  const frame = document.getElementById('carGameFrame');
+  const frameWrap = document.getElementById('carGameFrameWrap');
+  const loadingOverlay = document.getElementById('carGameLoadingOverlay');
+  const fullscreenBtn = document.getElementById('carGameFullscreenBtn');
+  const reloadBtn = document.getElementById('carGameReloadBtn');
+  const gate4 = document.getElementById('gate-4');
+  const gameContainer = document.getElementById('gameLabContainer');
+  const customCursor = document.getElementById('custom-cursor');
+
+  if (!frame || !frameWrap) return null;
+
+  const ensureMounted = () => {
+    const srcUrl = frame.dataset.src;
+    if (!srcUrl) return;
+    if (!frame.getAttribute('src')) {
+      if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+      frame.setAttribute('src', srcUrl);
+    }
+  };
+
+  frame.addEventListener('load', () => {
+    if (frame.getAttribute('src') && loadingOverlay) {
+      loadingOverlay.classList.add('hidden');
+    }
+  });
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', () => {
+      ensureMounted();
+      const target = frameWrap.requestFullscreen ? frameWrap : frame;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+      }
+      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+    });
+  }
+
+  if (reloadBtn) {
+    reloadBtn.addEventListener('click', () => {
+      const srcUrl = frame.dataset.src;
+      if (!srcUrl) return;
+      if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+      frame.setAttribute('src', srcUrl);
+      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+    });
+  }
+
+  // Hide portfolio custom cursor inside the 3D game iframe viewport so native mouse pointer behaves cleanly
+  frameWrap.addEventListener('mouseenter', () => {
+    if (customCursor) customCursor.style.opacity = '0';
+  });
+  frameWrap.addEventListener('mouseleave', () => {
+    if (customCursor) customCursor.style.opacity = '';
+  });
+
+  // Lazy-mount when Gate 4 becomes active so Pages 0-3 stay completely unaffected
+  if (gate4) {
+    if (gate4.classList.contains('active-gate') && (!gameContainer || gameContainer.classList.contains('active'))) {
+      ensureMounted();
+    }
+    const observer = new MutationObserver(() => {
+      if (gate4.classList.contains('active-gate') && (!gameContainer || gameContainer.classList.contains('active'))) {
+        ensureMounted();
+      }
+    });
+    observer.observe(gate4, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  return { ensureMounted };
+}
+
 window.addEventListener('DOMContentLoaded', () => {
-  miniGame = new MiniGame();
+  miniGame = document.getElementById('miniGameCanvas') ? new MiniGame() : null;
   dataVisualizer = new DataVisualizer();
+  const carGameHost = initApexCarGameHost();
 
   const gameTabBtn = document.getElementById('gameLabTabBtn');
   const dataTabBtn = document.getElementById('dataLabTabBtn');
@@ -978,7 +1053,7 @@ window.addEventListener('DOMContentLoaded', () => {
       gameContainer.classList.add('active');
       dataContainer.classList.remove('active');
       if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-      // Resume game loop if active
+      if (carGameHost) carGameHost.ensureMounted();
       if (miniGame && miniGame.isPlaying && !miniGame.isLoopRunning) {
         miniGame.isLoopRunning = true;
         requestAnimationFrame(() => miniGame.loop());
@@ -992,7 +1067,6 @@ window.addEventListener('DOMContentLoaded', () => {
       gameContainer.classList.remove('active');
       if (typeof soundEngine !== 'undefined') soundEngine.playClick();
       if (dataVisualizer) dataVisualizer.generateData();
-      // Pause game loop while viewing analytics
       if (miniGame && miniGame.isPlaying) {
         miniGame.isLoopRunning = false;
       }

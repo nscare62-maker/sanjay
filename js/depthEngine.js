@@ -1,12 +1,10 @@
 /**
- * High-Precision 3D Z-Axis Depth Engine
- * - Mathematically correct CSS 3D perspective mapping:
- *   Negative Z (-Z) = Deep into the screen (approaching)
- *   Zero Z (0) = Viewport focal plane (sharp, active)
- *   Positive Z (+Z) = Passing behind the camera eye (smooth fade-out)
- * - Zero Double-Scaling: Lets native CSS perspective handle 3D scaling naturally
- * - Instant Layer Culling: Invisible gates are completely hidden from GPU compositor
- * - Idle Loop Sleeping: Zero CPU/GPU usage when stationary
+ * Smooth Vertical Section Scroll Engine (Strict 1-Page-Per-Gesture Snap & Settle)
+ * - Fixed-duration cubic ease-out transitions between gates (independent of 60Hz/120Hz refresh rate)
+ * - Inertia-tail & settle-lock filtering so continuous scroll / trackpad momentum ALWAYS stops
+ *   firmly on the next page instead of gliding past multiple pages
+ * - Boundary-dwell protection when scrolling inside tall `.gate-frame` panels
+ * - Layer culling & idle rAF loop sleeping for crisp 60fps performance
  */
 
 class DepthEngine {
@@ -19,34 +17,43 @@ class DepthEngine {
     this.velocity = 0;
     this.isLoopRunning = false;
 
-    // Active gate tracking
+    // Deterministic transition state (fast, fluid & user-friendly across all 6 pages)
+    this.transitionStartZ = 0;
+    this.transitionStartTime = 0;
+    this.transitionDuration = 460; // ms - snappy, responsive page transition
+    this.isTransitioning = false;
+    this.settleLockUntil = 0;
+
+    // Active / target gate tracking
     this.currentGateIndex = 0;
+    this.targetGateIndex = 0;
     this.lastRenderedZInt = -1;
     this.lastRenderedGateIndex = -1;
 
-    // HUD Elements
+    // HUD & Navigation Elements
     this.hudDepthVal = document.getElementById('hudDepthValue');
     this.hudGateName = document.getElementById('hudGateName');
     this.hudCoords = document.getElementById('hudCoords');
     this.gateNodes = document.querySelectorAll('.gate-node');
     this.gateProgress = document.getElementById('gateNavProgress');
+    this.diveNextBtn = document.getElementById('diveNextBtn');
 
-    // 6 Gates Spaced along Z (Every 1500 units)
+    // 6 Gates Spaced every 1500 units
     this.gateConfigs = [
-      { id: 'gate-0', z: 0, name: 'GATE 0 // ENTRANCE VECTOR' },
-      { id: 'gate-1', z: 1500, name: 'GATE 1 // PROFILE DOSSIER' },
-      { id: 'gate-2', z: 3000, name: 'GATE 2 // FLAGSHIP PROJECTS' },
-      { id: 'gate-3', z: 4500, name: 'GATE 3 // TECHNICAL ARSENAL' },
-      { id: 'gate-4', z: 6000, name: 'GATE 4 // INTERACTIVE LAB' },
-      { id: 'gate-5', z: 7500, name: 'GATE 5 // QUANTUM UPLINK' }
+      { id: 'gate-0', z: 0, name: 'GATE 0 // HOME HERO' },
+      { id: 'gate-1', z: 1500, name: 'GATE 1 // ABOUT DOSSIER' },
+      { id: 'gate-2', z: 3000, name: 'GATE 2 // FEATURED PROJECTS' },
+      { id: 'gate-3', z: 4500, name: 'GATE 3 // TECHNICAL SKILLS' },
+      { id: 'gate-4', z: 6000, name: 'GATE 4 // EXPERIENCE & LAB' },
+      { id: 'gate-5', z: 7500, name: 'GATE 5 // CONTACT UPLINK' }
     ];
 
     this.touchStartY = 0;
+    this.touchStartX = 0;
     this.init();
   }
 
   init() {
-    // Cache gate DOM elements
     this.gateConfigs.forEach(cfg => {
       const el = document.getElementById(cfg.id);
       if (el) {
@@ -58,93 +65,192 @@ class DepthEngine {
       }
     });
 
-    // 1. Controlled Wheel Event: Steps exactly 1 Gate per gesture and locks to that page!
-    let isWheelThrottled = false;
+    // ============================================================
+    // 1. STRICT 1-GATE WHEEL HANDLER (WITH INERTIA TAIL ABSORPTION)
+    // ============================================================
     let wheelDeltaSum = 0;
-    let wheelTimer = null;
+    let wheelIdleTimer = null;
+    let lastWheelTime = 0;
+    let lastAbsDelta = 0;
+    let lastWheelDir = 0;
+    let absorbingInertia = false;
+    let lastInternalScrollTime = 0;
+
+    const resetGestureAccumulator = () => {
+      wheelDeltaSum = 0;
+      clearTimeout(wheelIdleTimer);
+    };
 
     window.addEventListener('wheel', (e) => {
-      // Let internal scrollable containers scroll smoothly without triggering page change
-      const scrollable = e.target.closest('.projects-matrix-grid, .modal-body-content, .gate-frame, .terminal-content, .modal-code-container');
-      if (scrollable && scrollable.scrollHeight > scrollable.clientHeight) {
-        const canScrollDown = scrollable.scrollTop < (scrollable.scrollHeight - scrollable.clientHeight - 8);
-        const canScrollUp = scrollable.scrollTop > 8;
-        if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) {
-          return; // Let user scroll inside the card
+      // Allow modals & terminal overlays to scroll normally without gate switches
+      const modalBackdrop = document.getElementById('projectModalBackdrop');
+      if (modalBackdrop && modalBackdrop.classList.contains('open')) {
+        return;
+      }
+
+      // On Gate 2 (Projects), let Shift+Wheel or horizontal scroll spin the 3D carousel,
+      // while normal vertical wheel scrolling ALWAYS navigates pages freely without getting stuck!
+      if (this.currentGateIndex === 2 && e.target.closest('.projects-matrix-grid')) {
+        if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          return;
+        }
+      }
+
+      // Normalize delta across pixel / line / page modes
+      let deltaY = e.deltaY;
+      if (e.deltaMode === 1) deltaY *= 32;
+      else if (e.deltaMode === 2) deltaY *= window.innerHeight * 0.8;
+
+      if (Math.abs(deltaY) < 0.5) return;
+
+      const now = performance.now();
+      const dt = now - lastWheelTime;
+      const absDelta = Math.abs(deltaY);
+      const dir = deltaY > 0 ? 1 : -1;
+
+      // Let internally scrollable containers scroll until reaching edge, then pause cleanly
+      const scrollable = e.target.closest('.modal-body-content, .gate-frame, .terminal-content, .modal-code-container');
+      if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 4) {
+        const atBottom = scrollable.scrollTop >= scrollable.scrollHeight - scrollable.clientHeight - 4;
+        const atTop = scrollable.scrollTop <= 4;
+        if ((dir > 0 && !atBottom) || (dir < 0 && !atTop)) {
+          lastInternalScrollTime = now;
+          lastWheelTime = now;
+          lastAbsDelta = absDelta;
+          lastWheelDir = dir;
+          absorbingInertia = true;
+          return;
+        }
+        // Smooth micro-pause at internal card bottom/top edge so natural scrolling glides onto next page effortlessly
+        if (now - lastInternalScrollTime < 120) {
+          e.preventDefault();
+          lastWheelTime = now;
+          lastAbsDelta = absDelta;
+          lastWheelDir = dir;
+          resetGestureAccumulator();
+          return;
         }
       }
 
       e.preventDefault();
 
-      if (isWheelThrottled) return;
+      // Always absorb events while actively gliding OR during a brief landing rest on arrival
+      if (this.isTransitioning || now < this.settleLockUntil) {
+        absorbingInertia = true;
+        lastWheelTime = now;
+        lastAbsDelta = absDelta;
+        lastWheelDir = dir;
+        resetGestureAccumulator();
+        return;
+      }
 
-      wheelDeltaSum += e.deltaY;
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => {
+      // Discrete mouse-wheel ticks (high delta >= 75 and gap >= 85ms) or quiet pauses (>= 115ms) trigger cleanly without lag
+      const isDistinctMouseTick = dt >= 85 && absDelta >= 75;
+      if (dt >= 115 || dir !== lastWheelDir || isDistinctMouseTick) {
+        absorbingInertia = false;
         wheelDeltaSum = 0;
-      }, 100);
+      }
 
-      // Require an intentional scroll threshold
-      if (Math.abs(wheelDeltaSum) >= 22) {
-        const direction = wheelDeltaSum > 0 ? 1 : -1;
+      // Filter only trailing trackpad momentum tails that fade smoothly right after a swipe
+      if (absorbingInertia) {
+        const isFreshImpulse = absDelta > Math.max(38, lastAbsDelta * 1.45);
+        if (!isFreshImpulse) {
+          lastWheelTime = now;
+          lastAbsDelta = absDelta;
+          lastWheelDir = dir;
+          resetGestureAccumulator();
+          return;
+        }
+        absorbingInertia = false;
+      }
+
+      lastWheelTime = now;
+      lastAbsDelta = absDelta;
+      lastWheelDir = dir;
+
+      wheelDeltaSum += deltaY;
+      clearTimeout(wheelIdleTimer);
+      wheelIdleTimer = setTimeout(() => {
         wheelDeltaSum = 0;
-        isWheelThrottled = true;
+      }, 130);
 
-        this.stepGate(direction);
-
-        // Lock for 620ms so a single continuous wheel flick does not overshoot into further pages!
-        setTimeout(() => {
-          isWheelThrottled = false;
-        }, 620);
+      // Gentle 32px trigger so light scrolling glides naturally from page to page
+      if (Math.abs(wheelDeltaSum) >= 32) {
+        const stepDir = wheelDeltaSum > 0 ? 1 : -1;
+        resetGestureAccumulator();
+        absorbingInertia = true;
+        this.stepGate(stepDir);
       }
     }, { passive: false });
 
-    // 2. Touch Swipe Events for Mobile / Tablet (1 swipe = 1 gate step)
-    let isTouchThrottled = false;
+    // ============================================================
+    // 2. TOUCH SWIPE HANDLER (1 SWIPE GESTURE = STRICTLY 1 GATE)
+    // ============================================================
+    let touchHandled = false;
+    let touchStartGateScrollTop = 0;
+    let touchScrollable = null;
+
     window.addEventListener('touchstart', (e) => {
       if (e.touches.length > 0) {
         this.touchStartY = e.touches[0].clientY;
+        this.touchStartX = e.touches[0].clientX;
+        touchHandled = false;
+        touchScrollable = e.target.closest('.modal-body-content, .gate-frame, .terminal-content, .modal-code-container');
+        touchStartGateScrollTop = touchScrollable ? touchScrollable.scrollTop : 0;
       }
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        const scrollableTarget = e.target.closest('.projects-matrix-grid, .modal-body-content, .gate-frame, .terminal-content, .modal-code-container');
-        if (scrollableTarget && scrollableTarget.scrollHeight > scrollableTarget.clientHeight) {
-          return;
-        }
+      if (e.touches.length === 0 || touchHandled) return;
 
-        e.preventDefault();
-        if (isTouchThrottled) return;
-
-        const touchY = e.touches[0].clientY;
-        const diffY = this.touchStartY - touchY;
-
-        if (Math.abs(diffY) > 30) {
-          isTouchThrottled = true;
-          this.stepGate(diffY > 0 ? 1 : -1);
-          setTimeout(() => {
-            isTouchThrottled = false;
-          }, 600);
-        }
-      }
-    }, { passive: false });
-
-    // 3. Keyboard Arrow & Navigation Controls for Z-Dive
-    window.addEventListener('keydown', (e) => {
-      if (e.target.matches('input, textarea, select')) return;
-
-      // Do not navigate gates if project modal is open
       const modalBackdrop = document.getElementById('projectModalBackdrop');
       if (modalBackdrop && modalBackdrop.classList.contains('open')) return;
 
-      // When user is on Gate 4 with the mini-game active, reserve Space, Arrows, WASD for gameplay!
+      const touchY = e.touches[0].clientY;
+      const touchX = e.touches[0].clientX;
+      const diffY = this.touchStartY - touchY;
+      const diffX = this.touchStartX - touchX;
+
+      if (this.currentGateIndex === 2 && e.target.closest('.projects-matrix-grid') && Math.abs(diffX) > Math.abs(diffY)) {
+        return; // Horizontal swipe rotates 3D carousel; vertical swipe moves between pages
+      }
+
+      if (touchScrollable && touchScrollable.scrollHeight > touchScrollable.clientHeight + 4) {
+        const atBottom = touchScrollable.scrollTop >= touchScrollable.scrollHeight - touchScrollable.clientHeight - 4;
+        const atTop = touchScrollable.scrollTop <= 4;
+        const swipingDownToNext = diffY > 0;
+        const movedInternally = Math.abs(touchScrollable.scrollTop - touchStartGateScrollTop) > 2;
+        if (movedInternally || (swipingDownToNext && !atBottom) || (!swipingDownToNext && !atTop)) {
+          return;
+        }
+      }
+
+      e.preventDefault();
+      if (this.isTransitioning || performance.now() < this.settleLockUntil) {
+        touchHandled = true;
+        return;
+      }
+
+      if (Math.abs(diffY) > 44) {
+        touchHandled = true;
+        this.stepGate(diffY > 0 ? 1 : -1);
+      }
+    }, { passive: false });
+
+    // ============================================================
+    // 3. KEYBOARD ARROWS & SHORTCUT NAVIGATION
+    // ============================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.target.matches('input, textarea, select')) return;
+
+      const modalBackdrop = document.getElementById('projectModalBackdrop');
+      if (modalBackdrop && modalBackdrop.classList.contains('open')) return;
+
       const isGate4 = this.currentGateIndex === 4;
       const gameContainer = document.getElementById('gameLabContainer');
       const isGameActive = isGate4 && gameContainer && gameContainer.classList.contains('active');
 
       if (isGameActive) {
-        // Allow PageUp / PageDown or Home / End to exit Gate 4, but let game controls pass cleanly
         if (e.key === 'PageDown') {
           e.preventDefault();
           this.stepGate(1);
@@ -186,14 +292,15 @@ class DepthEngine {
       });
     }
 
-    // Start initial frame
+    // Initial render pass so Gate 0 settles visibly immediately
     this.wakeLoop();
   }
 
   stepGate(direction) {
-    // direction: +1 (next gate) or -1 (previous gate)
-    const targetIdx = Math.max(0, Math.min(this.gateConfigs.length - 1, this.currentGateIndex + direction));
-    this.jumpToGate(targetIdx);
+    const nextIndex = Math.max(0, Math.min(this.gateConfigs.length - 1, this.targetGateIndex + direction));
+    if (nextIndex !== this.targetGateIndex) {
+      this.jumpToGate(nextIndex);
+    }
   }
 
   clampTargetZ() {
@@ -208,35 +315,76 @@ class DepthEngine {
   }
 
   jumpToGate(index) {
-    if (index >= 0 && index < this.gateConfigs.length) {
-      this.targetZ = this.gateConfigs[index].z;
-      this.wakeLoop();
-      if (typeof soundEngine !== 'undefined') {
-        soundEngine.playClick();
-        soundEngine.playWarp();
-      }
+    if (index < 0 || index >= this.gateConfigs.length) return;
+
+    const prevTarget = this.targetGateIndex;
+    this.targetGateIndex = index;
+    this.targetZ = this.gateConfigs[index].z;
+
+    const targetGate = this.gates[index];
+    if (targetGate && targetGate.el) {
+      const frame = targetGate.el.querySelector('.gate-frame');
+      if (frame) frame.scrollTop = 0;
+    }
+
+    const gateDiff = Math.abs(this.targetZ - this.currentZ);
+    if (gateDiff > 1) {
+      const gateCount = Math.max(1, Math.round(gateDiff / 1500));
+      this.transitionStartZ = this.currentZ;
+      this.transitionStartTime = performance.now();
+      this.transitionDuration = Math.min(720, 460 + (gateCount - 1) * 75);
+      this.isTransitioning = true;
+    } else {
+      this.currentZ = this.targetZ;
+      this.isTransitioning = false;
+    }
+
+    // Immediately sync nav highlight to chosen destination
+    if (prevTarget !== index) {
+      this.syncActiveNavLinks(index);
+    }
+
+    this.wakeLoop();
+
+    if (typeof soundEngine !== 'undefined' && prevTarget !== index) {
+      soundEngine.playClick();
+      soundEngine.playWarp();
     }
   }
 
   diveNext() {
-    const nextIdx = Math.min(this.gateConfigs.length - 1, this.currentGateIndex + 1);
-    this.jumpToGate(nextIdx);
+    if (this.targetGateIndex >= this.gateConfigs.length - 1) {
+      this.jumpToGate(0);
+    } else {
+      this.jumpToGate(this.targetGateIndex + 1);
+    }
   }
 
   update() {
-    // High-precision smooth spring lerp
+    const now = performance.now();
     const prevZ = this.currentZ;
-    this.currentZ += (this.targetZ - this.currentZ) * 0.14;
-    this.velocity = this.currentZ - prevZ;
 
-    const isMoving = Math.abs(this.velocity) > 0.05 || Math.abs(this.targetZ - this.currentZ) > 0.25;
+    if (this.isTransitioning) {
+      const elapsed = now - this.transitionStartTime;
+      const rawT = Math.min(1, Math.max(0, elapsed / this.transitionDuration));
+      // Smooth cubic ease-out: glides cleanly into place and comes to a complete firm stop
+      const easedT = 1 - Math.pow(1 - rawT, 3);
+      this.currentZ = this.transitionStartZ + (this.targetZ - this.transitionStartZ) * easedT;
+      this.velocity = this.currentZ - prevZ;
 
-    if (!isMoving) {
+      if (rawT >= 1) {
+        this.currentZ = this.targetZ;
+        this.velocity = 0;
+        this.isTransitioning = false;
+        // Brief 120ms rest prevents bounce without locking out deliberate rapid wheel turns
+        this.settleLockUntil = now + 120;
+      }
+    } else {
       this.currentZ = this.targetZ;
       this.velocity = 0;
     }
 
-    // Feed velocity & depth to motion graphic background
+    // Feed scroll position & velocity to 3D ambient backdrop
     if (typeof motionTunnel !== 'undefined' && motionTunnel) {
       motionTunnel.updateVelocity(this.velocity);
       motionTunnel.cameraZ = this.currentZ;
@@ -244,79 +392,43 @@ class DepthEngine {
 
     let closestDist = Infinity;
     let closestIndex = 0;
+    const gateSpacing = 1500;
 
-    // 3D Spatial Calculation:
-    // Distance from current camera to gate
     for (let idx = 0; idx < this.gates.length; idx++) {
       const gate = this.gates[idx];
-      // dist > 0 means the gate is AHEAD in space (we haven't reached it yet)
-      // dist < 0 means we have passed the gate (it is behind us)
       const dist = gate.z - this.currentZ;
       const absDist = Math.abs(dist);
+      const pageDelta = dist / gateSpacing;
 
       if (absDist < closestDist) {
         closestDist = absDist;
         closestIndex = idx;
       }
 
-      // Layer Culling:
-      // If gate is too far ahead (dist > 1800) or too far behind (dist < -500), hide completely!
-      if (dist > 1800 || dist < -500) {
+      // Layer Culling: Hide gates completely off-screen cleanly
+      if (Math.abs(pageDelta) >= 1.0) {
         if (gate.el.style.visibility !== 'hidden') {
           gate.el.style.visibility = 'hidden';
-          gate.el.style.opacity = '0';
           gate.el.style.pointerEvents = 'none';
           gate.el.classList.remove('active-gate');
         }
         continue;
       }
 
-      let zCSS = 0;
-      let opacity = 0;
-      let pointerEvents = 'none';
+      // Keep opacity at 1 during slide to avoid costly nested backdrop-filter alpha recompositing
+      const yPercent = pageDelta * 100;
+      const isSettledCurrent = !this.isTransitioning && Math.abs(pageDelta) < 0.05;
 
-      if (dist >= 0) {
-        // Gate is AHEAD of the viewer:
-        // In CSS 3D perspective, objects deep in the screen sit at NEGATIVE Z!
-        zCSS = -dist * 0.85;
-
-        // Opacity smoothly increases as it approaches the screen plane (dist -> 0)
-        const approachRatio = Math.max(0, 1 - dist / 1400);
-        opacity = Math.pow(approachRatio, 1.3);
-
-        if (dist < 180) {
-          pointerEvents = 'auto';
-        }
-      } else {
-        // Gate is BEHIND the viewer:
-        // Moves toward positive Z (past viewer) and quickly dissolves
-        const pastDist = -dist; // positive number
-        zCSS = Math.min(350, pastDist * 0.7);
-
-        // Fades out rapidly as it flies past
-        opacity = Math.max(0, 1 - pastDist / 260);
-
-        if (pastDist < 100) {
-          pointerEvents = 'auto';
-        }
-      }
-
-      // Apply transform & opacity
-      if (opacity > 0.02) {
+      if (gate.el.style.visibility !== 'visible') {
         gate.el.style.visibility = 'visible';
-        gate.el.style.transform = `translate3d(0, 0, ${zCSS.toFixed(1)}px)`;
-        gate.el.style.opacity = opacity.toFixed(2);
-        gate.el.style.pointerEvents = pointerEvents;
+        gate.el.style.opacity = '1';
+      }
+      gate.el.style.transform = `translate3d(0, ${yPercent.toFixed(2)}%, 0)`;
+      gate.el.style.pointerEvents = isSettledCurrent ? 'auto' : 'none';
 
-        if (pointerEvents === 'auto' && opacity > 0.75) {
-          gate.el.classList.add('active-gate');
-        } else {
-          gate.el.classList.remove('active-gate');
-        }
+      if (isSettledCurrent || Math.abs(pageDelta) < 0.35) {
+        gate.el.classList.add('active-gate');
       } else {
-        gate.el.style.visibility = 'hidden';
-        gate.el.style.opacity = '0';
-        gate.el.style.pointerEvents = 'none';
         gate.el.classList.remove('active-gate');
       }
     }
@@ -324,10 +436,36 @@ class DepthEngine {
     this.currentGateIndex = closestIndex;
     this.updateHUD();
 
-    if (isMoving) {
+    if (this.isTransitioning) {
       requestAnimationFrame(() => this.update());
     } else {
       this.isLoopRunning = false;
+    }
+  }
+
+  syncActiveNavLinks(activeIndex) {
+    const navButtons = document.querySelectorAll('.nav-link-btn[data-gate-jump], .nav-link[data-gate-jump]');
+    navButtons.forEach(btn => {
+      const target = parseInt(btn.getAttribute('data-gate-jump'), 10);
+      if (target === activeIndex) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    const gateButtons = document.querySelectorAll('.gate-node[data-gate]');
+    gateButtons.forEach(node => {
+      const target = parseInt(node.getAttribute('data-gate'), 10);
+      node.classList.toggle('active', target === activeIndex);
+    });
+
+    if (this.diveNextBtn) {
+      const caption = this.diveNextBtn.querySelector('.scroll-caption');
+      if (caption) {
+        caption.textContent = activeIndex >= this.gateConfigs.length - 1 ? 'Back to top' : 'Scroll to explore';
+      }
+      this.diveNextBtn.classList.toggle('is-at-end', activeIndex >= this.gateConfigs.length - 1);
     }
   }
 
@@ -362,11 +500,12 @@ class DepthEngine {
           node.classList.remove('active');
         }
       });
+
+      this.syncActiveNavLinks(this.isTransitioning ? this.targetGateIndex : this.currentGateIndex);
     }
   }
 }
 
-// Global depth engine instance
 let depthEngine = null;
 window.addEventListener('DOMContentLoaded', () => {
   depthEngine = new DepthEngine();

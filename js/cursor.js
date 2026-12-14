@@ -25,9 +25,17 @@ class CyberCursor {
     this.shockwaves = [];
     this.isHovering = false;
     this.currentMode = 'default';
-    this.themeColor = '#a855f7';
+    this.themeColor = '#2563EB';
+    this.isRafRunning = false;
 
     this.init();
+  }
+
+  wakeLoop() {
+    if (!this.isRafRunning) {
+      this.isRafRunning = true;
+      requestAnimationFrame(() => this.render());
+    }
   }
 
   init() {
@@ -41,12 +49,14 @@ class CyberCursor {
       this.mouse.x = e.clientX;
       this.mouse.y = e.clientY;
       this.spawnTrailParticle(e.clientX, e.clientY);
-    });
+      this.wakeLoop();
+    }, { passive: true });
 
     // Click events
     window.addEventListener('mousedown', (e) => {
       this.cursorEl.classList.add('clicking');
       this.createShockwave(e.clientX, e.clientY);
+      this.wakeLoop();
       if (typeof soundEngine !== 'undefined') {
         soundEngine.playClick();
       }
@@ -59,8 +69,8 @@ class CyberCursor {
     // Detect interactive elements
     this.setupInteractivityListeners();
 
-    // Start render loop
-    requestAnimationFrame(() => this.render());
+    // Start render loop cleanly (goes idle when mouse & trail settle)
+    this.wakeLoop();
   }
 
   resizeCanvas() {
@@ -205,7 +215,13 @@ class CyberCursor {
       }
     }
 
-    requestAnimationFrame(() => this.render());
+    const dx = Math.abs(this.mouse.x - this.ringPos.x);
+    const dy = Math.abs(this.mouse.y - this.ringPos.y);
+    if (dx > 0.2 || dy > 0.2 || this.particles.length > 0 || this.shockwaves.length > 0 || this.hadDrawn) {
+      requestAnimationFrame(() => this.render());
+    } else {
+      this.isRafRunning = false;
+    }
   }
 }
 

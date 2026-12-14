@@ -11,68 +11,80 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   // ============================================================
-  // 0. QUANTUM PRELOADER & SYSTEM INITIALIZATION
+  // 0. ORBITAL GLASS RING PRELOADER & INITIALIZATION
   // ============================================================
   const preloader = document.getElementById('cyberPreloader');
   const preProgress = document.getElementById('preloaderProgress');
   const preStatusText = document.getElementById('preloaderStatusText');
+  const prePercentEl = document.getElementById('preloaderPercent');
+  const loaderArcCircle = document.getElementById('loaderArcCircle');
+  const ARC_LEN = 314.16;
 
   if (preloader) {
     let progress = 0;
     const phases = [
-      { max: 20, text: 'BOOTING NEURAL QUANTUM CORE // SANJAY S.' },
-      { max: 40, text: 'SYNCHRONIZING 3D SPATIAL HYPERSPACE GATES...' },
-      { max: 62, text: 'CALIBRATING COSMIC NEBULA & WARP PORTALS...' },
-      { max: 82, text: 'MOUNTING 6 FLAGSHIP SYSTEM ARCHITECTURES...' },
-      { max: 98, text: 'ESTABLISHING BIOMETRIC UPLINK & HUD INTERFACE...' },
-      { max: 100, text: 'SYSTEM CORE ONLINE // SANJAY S. [100%]' }
+      { max: 35, text: 'CALIBRATING STUDIO...' },
+      { max: 70, text: 'ASSEMBLING 3D ORBIT...' },
+      { max: 96, text: 'LOADING PORTFOLIO...' },
+      { max: 100, text: 'STUDIO READY [100%]' }
     ];
 
-    // Smooth, cinematic boot sequence (~2.4 seconds total)
+    const syncLoaderVisuals = (val) => {
+      if (preProgress) preProgress.style.width = `${val}%`;
+      if (prePercentEl) prePercentEl.textContent = `${val}%`;
+      if (loaderArcCircle) {
+        loaderArcCircle.style.strokeDashoffset = (ARC_LEN * (1 - val / 100)).toFixed(2);
+      }
+    };
+
     const bootInterval = setInterval(() => {
-      progress += Math.floor(Math.random() * 2) + 1; // Steady 1% to 2% step every 38ms
+      progress += Math.floor(Math.random() * 5) + 5;
       if (progress >= 100) {
         progress = 100;
         clearInterval(bootInterval);
-        if (preProgress) preProgress.style.width = '100%';
-        if (preStatusText) preStatusText.textContent = 'SYSTEM CORE ONLINE // SANJAY S. [100%]';
+        syncLoaderVisuals(100);
+        if (preStatusText) preStatusText.textContent = 'STUDIO READY [100%]';
 
         setTimeout(() => {
           preloader.classList.add('loaded');
           if (typeof soundEngine !== 'undefined') soundEngine.playPoint();
 
-          // Ensure Gate 0 triggers entry convergence animation
           const gate0 = document.getElementById('gate-0');
           if (gate0) {
             gate0.classList.add('active-gate');
           }
 
+          if (typeof gsap !== 'undefined') {
+            gsap.from('.hero-copy-col > *', {
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.07,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            });
+            gsap.from('.portrait-stage', {
+              x: 30,
+              opacity: 0,
+              duration: 0.78,
+              delay: 0.12,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            });
+          }
+
           setTimeout(() => {
             preloader.style.display = 'none';
-
-            // Greet user with login session count and rotated color theme
-            const loginCount = window.__LOGIN_COUNT__ || 1;
-            const curTheme = window.__INITIAL_THEME__ || 'white';
-            const themeNames = {
-              white: 'Titanium Pure White',
-              cyan: 'Neon Cyber Cyan',
-              black: 'Stealth OLED Black',
-              purple: 'Electric Synth Purple',
-              green: 'Matrix Emerald',
-              crimson: 'Neon Cyber Crimson',
-              amber: 'Quantum Solar Amber'
-            };
-            showToast(`Login #${loginCount} Initialized // Theme: ${themeNames[curTheme] || curTheme.toUpperCase()}`);
-          }, 650);
-        }, 300);
+          }, 550);
+        }, 160);
       } else {
-        if (preProgress) preProgress.style.width = `${progress}%`;
+        syncLoaderVisuals(progress);
         const currentPhase = phases.find(p => progress <= p.max) || phases[0];
         if (preStatusText) {
           preStatusText.textContent = `${currentPhase.text} [${progress}%]`;
         }
       }
-    }, 38);
+    }, 24);
   }
 
   // ============================================================
@@ -85,28 +97,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalProjId = document.getElementById('modalProjId');
 
   const projectSnippets = {
-    'svarsh-tech': `// Svarsh Tech - React Hook: Service Inquiry Pipeline
-export const useServicePipeline = (serviceId) => {
-  const [quote, setQuote] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  const calculateEstimate = async (specs) => {
-    setLoading(true);
-    const res = await api.post('/services/estimate', { serviceId, specs });
-    setQuote(res.data);
-    setLoading(false);
-  };
-  return { quote, loading, calculateEstimate };
+    'svarsh-tech': `// Svarsh Technologies Storefront - Configurator State
+export const useFabricationCatalog = (category) => {
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    fetchCatalog(category).then(setProducts);
+  }, [category]);
+  return products;
 };`,
-    'svarsh-ecom-lms': `// Svarsh LMS - Express Controller: Course Stream Session
-exports.getLessonStream = async (req, res) => {
-  const { courseId, lessonId } = req.params;
-  const userProgress = await Enrollment.findOne({ studentId: req.user.id, courseId });
-  if (!userProgress) return res.status(403).json({ error: 'Access Denied' });
-
-  const streamToken = jwt.sign({ lessonId, exp: '2h' }, process.env.STREAM_SECRET);
-  res.json({ cdnUrl: \`https://cdn.svarsh.lms/stream/\${lessonId}\`, streamToken });
-};`,
+    'ecom-graph-rec': `# E-Com Graph Recommender - Bipartite GNN Similarity
+def recommend_products(user_graph, user_id, top_k=6):
+    user_vec = user_graph.encode_node(user_id)
+    scores = cosine_similarity(user_vec, user_graph.item_embeddings)
+    return top_k_products(scores, k=top_k)`,
     'cyberguard': `# CyberGuard - WebSocket Threat Anomaly Engine
 class NetworkThreatDetector:
     def __init__(self, baseline_threshold=0.85):
@@ -159,7 +162,32 @@ def execute_automl_pipeline(df, target_col):
         ('rf_bench', RandomForestClassifier(n_estimators=100, random_state=42))
     ])
     pipeline.fit(X, y)
-    return {"accuracy": pipeline.score(X, y), "feature_importances": pipeline.named_steps['rf_bench'].feature_importances_}`
+    return {"accuracy": pipeline.score(X, y), "feature_importances": pipeline.named_steps['rf_bench'].feature_importances_}`,
+    'hvid': `// HVID - Identity Confirmation Infrastructure Verification
+export async function verifyIdentityCredential(tokenPayload) {
+  const attestation = await attestDocumentHash(tokenPayload.hash);
+  return {
+    verified: attestation.valid && attestation.trustScore >= 0.96,
+    trustLevel: 'HVID_CONFIRMED'
+  };
+}`,
+    'vortex-edge': `# VORTEX EDGE - Industrial Anomaly Telemetry Detector
+def evaluate_edge_frame(sensor_window, baseline_cov):
+    mahalanobis_dist = compute_drift_score(sensor_window, baseline_cov)
+    if mahalanobis_dist > 3.2:
+        emit_edge_alert({"severity": "HIGH", "drift": round(mahalanobis_dist, 3)})`,
+    'healthchain': `// HealthChain IoMT - Privacy-Preserving Telemetry Ledger
+async function anchorMedicalTelemetry(deviceId, encryptedPayloadHash) {
+  const txReceipt = await ledgerContract.commitRecord(deviceId, encryptedPayloadHash);
+  return { status: 'PRIVACY_VERIFIED', txHash: txReceipt.hash };
+}`,
+    'apex-cargame': `// Apex 3D Car Racing - Real-Time Vehicle Telemetry & Drift Solver
+function stepRacePhysics(racer, dt, throttle, steerAngle) {
+  const accelForce = throttle * racer.maxPower - racer.speed * racer.dragCoeff;
+  racer.speed = clamp(racer.speed + accelForce * dt, -35, racer.topSpeed);
+  racer.heading += steerAngle * (racer.speed / racer.topSpeed) * 2.4 * dt;
+  racer.pos.addScaledVector(forwardFromHeading(racer.heading), racer.speed * dt);
+}`
   };
 
   function openProjectModal(projectId) {
@@ -203,24 +231,10 @@ def execute_automl_pipeline(df, target_col):
           </div>
         </div>
 
-        <!-- Code Snippet Viewer Toggle -->
-        <div class="modal-code-toggle-bar">
-          <button class="code-tab-btn" id="modalCodeToggleBtn" data-magnetic>
-            <i class="fa-solid fa-code"></i> VIEW CORE CODE ARCHITECTURE
-          </button>
-        </div>
-
-        <div class="modal-code-container" id="modalCodeContainer">
-          <pre><code>${snippet}</code></pre>
-        </div>
-
-        <!-- Action Buttons: Live Demo, GitHub Repo, and Simulation -->
+        <!-- Action Button: Launch Live Website -->
         <div style="display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; justify-content: flex-end;">
-          <a href="${project.liveDemoUrl || '#'}" target="_blank" class="cyber-btn primary-btn" id="modalActionLiveBtn" data-magnetic>
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>LAUNCH LIVE DEMO</span>
-          </a>
-          <a href="${project.githubUrl || 'https://github.com'}" target="_blank" class="cyber-btn secondary-btn" id="modalActionGithubBtn" data-magnetic>
-            <i class="fa-brands fa-github"></i> <span>VIEW GITHUB REPO</span>
+          <a href="${project.liveDemoUrl || '#'}" ${project.liveDemoUrl && project.liveDemoUrl !== '#' ? 'target="_blank" rel="noopener noreferrer"' : ''} class="cyber-btn primary-btn" id="modalActionLiveBtn" data-magnetic>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>${project.liveDemoUrl && project.liveDemoUrl !== '#' ? 'LAUNCH LIVE WEBSITE' : 'PREVIEW PROTOTYPE'}</span>
           </a>
         </div>
       `;
@@ -231,17 +245,6 @@ def execute_automl_pipeline(df, target_col):
     // Attach click sound
     if (typeof soundEngine !== 'undefined') {
       soundEngine.playModalOpen();
-    }
-
-    // Toggle Code Architecture Viewer
-    const codeToggleBtn = document.getElementById('modalCodeToggleBtn');
-    const codeContainer = document.getElementById('modalCodeContainer');
-    if (codeToggleBtn && codeContainer) {
-      codeToggleBtn.addEventListener('click', () => {
-        codeContainer.classList.toggle('open');
-        codeToggleBtn.classList.toggle('active');
-        if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-      });
     }
 
     // Live demo simulation click
@@ -262,16 +265,25 @@ def execute_automl_pipeline(df, target_col):
     if (typeof soundEngine !== 'undefined') soundEngine.playClick();
   }
 
-  // Open modal on click inspect buttons (bypass if direct <a> link was clicked)
+  // Open modal on click inspect buttons, or rotate clicked side card to front center
   document.addEventListener('click', (e) => {
     if (e.target.closest('a')) return;
 
-    const inspectBtn = e.target.closest('.project-inspect-btn, .project-card');
+    const inspectBtn = e.target.closest('.project-inspect-btn');
     if (inspectBtn && !modalBackdrop.classList.contains('open')) {
-      const projId = inspectBtn.getAttribute('data-project') || inspectBtn.getAttribute('data-project-id');
-      if (projId) {
-        openProjectModal(projId);
+      const projId = inspectBtn.getAttribute('data-project');
+      if (projId) openProjectModal(projId);
+      return;
+    }
+
+    const clickedCard = e.target.closest('.project-card');
+    if (clickedCard && !modalBackdrop.classList.contains('open')) {
+      if (typeof window.__focusProjectCard === 'function' && !clickedCard.classList.contains('is-center-card')) {
+        window.__focusProjectCard(clickedCard);
+        return;
       }
+      const projId = clickedCard.getAttribute('data-project-id');
+      if (projId) openProjectModal(projId);
     }
   });
 
@@ -289,130 +301,307 @@ def execute_automl_pipeline(df, target_col):
   });
 
   // ============================================================
-  // 2. PROJECT DECK SWITCHER & CATEGORY FILTERING (GATE 2)
+  // 2. 3D CIRCULAR SCROLLING CAROUSEL & FILTERING (GATE 2)
   // ============================================================
   const filterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('.project-card');
-  const deckBtns = document.querySelectorAll('.deck-btn');
+  const projectCards = Array.from(document.querySelectorAll('.project-card'));
+  const carouselStage = document.getElementById('projectsMatrixGrid');
+  const orbitAutoBtn = document.getElementById('orbitAutoBtn');
   const prevDeckBtn = document.getElementById('prevDeckBtn');
   const nextDeckBtn = document.getElementById('nextDeckBtn');
   const deckQuickFlipBtn = document.getElementById('deckQuickFlipBtn');
   const deckIndicatorText = document.getElementById('deckIndicatorText');
-  const deckQuickFlipText = document.getElementById('deckQuickFlipText');
-  const deckQuickFlipIcon = document.getElementById('deckQuickFlipIcon');
 
-  let activeDeck = '1';
   let activeCategory = 'all';
+  let visibleCards = [...projectCards];
+  let currentOrbit = 0;
+  let targetOrbit = 0;
+  let autoOrbit = true;
+  let isHoveringCarousel = false;
+  let isDraggingCarousel = false;
+  let dragStartX = 0;
+  let dragStartOrbit = 0;
+  let wheelSnapTimer = null;
+  let lastActiveCardIdx = -1;
+  let cachedStageWidth = carouselStage ? carouselStage.clientWidth || window.innerWidth : window.innerWidth;
+  let cachedIsNarrow = window.innerWidth < 768;
+  let wasGate2Active = false;
+  let assembleProgress = 0;
+  let assembleStartTime = 0;
+  const ASSEMBLE_DURATION = 950;
 
-  function renderProjectsDisplay() {
-    projectCards.forEach(card => {
-      const cardDeck = card.getAttribute('data-deck');
-      const cardCat = card.getAttribute('data-category');
+  // Deep inside/outer corner scattering offsets for dramatic Gate 2 entry before center rotation
+  const CORNER_ENTRY_VECTORS = [
+    { dx: -480, dy: -230, dz: -460, ry: 36, rz: -26 },
+    { dx: 510, dy: -220, dz: -380, ry: -40, rz: 24 },
+    { dx: -470, dy: 210, dz: 220, ry: 32, rz: 22 },
+    { dx: 490, dy: 205, dz: 240, ry: -34, rz: -22 },
+    { dx: 0, dy: -280, dz: -580, ry: 0, rz: 14 },
+    { dx: -560, dy: -20, dz: -320, ry: 44, rz: -28 },
+    { dx: 560, dy: 30, dz: -340, ry: -44, rz: 28 },
+    { dx: -390, dy: 240, dz: -440, ry: 28, rz: 18 },
+    { dx: 390, dy: 240, dz: -440, ry: -28, rz: -18 },
+    { dx: 0, dy: 255, dz: -520, ry: 18, rz: -16 }
+  ];
 
-      const matchesDeck = (activeDeck === 'all' || cardDeck === activeDeck);
-      const matchesCategory = (activeCategory === 'all' || cardCat === activeCategory);
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
 
-      if (matchesDeck && matchesCategory) {
-        card.style.display = 'flex';
-        card.style.animation = 'cardFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards';
-      } else {
-        card.style.display = 'none';
+  function refreshCarouselMetrics() {
+    cachedStageWidth = carouselStage ? (carouselStage.clientWidth || window.innerWidth) : window.innerWidth;
+    cachedIsNarrow = window.innerWidth < 768;
+  }
+
+  function updateCircularCarouselLayout() {
+    const N = visibleCards.length;
+    if (N === 0) return;
+
+    const stageWidth = cachedStageWidth;
+    const isNarrow = cachedIsNarrow;
+    const radiusX = N === 1 ? 0 : Math.min(isNarrow ? 190 : 425, stageWidth * (isNarrow ? 0.4 : 0.35));
+    const radiusZ = N === 1 ? 0 : Math.min(isNarrow ? 135 : 235, stageWidth * 0.22);
+
+    // Smooth cubic ease-out assembly factor: 1 = deep corners, 0 = settled in center circular ring
+    const easedAssemble = 1 - Math.pow(1 - assembleProgress, 3);
+    const scatter = 1 - easedAssemble;
+
+    let bestIdx = 0;
+    let bestCos = -2;
+
+    for (let i = 0; i < N; i++) {
+      const card = visibleCards[i];
+      const angle = ((i - currentOrbit) / N) * Math.PI * 2;
+      const sinA = Math.sin(angle);
+      const cosA = Math.cos(angle);
+
+      if (cosA > bestCos) {
+        bestCos = cosA;
+        bestIdx = i;
       }
-    });
 
-    // Update Deck Switcher Button States
-    deckBtns.forEach(btn => {
-      if (btn.getAttribute('data-deck') === activeDeck) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
+      const corner = CORNER_ENTRY_VECTORS[i % CORNER_ENTRY_VECTORS.length];
+
+      // Keep all cards in positive Z (> 0) relative to .gate-frame so every card stays clickable
+      const x = sinA * radiusX + corner.dx * scatter;
+      const z = (N === 1 ? 40 : cosA * 175 + 215) + corner.dz * scatter;
+      const y = (N === 1 ? 0 : 6 - (1 - cosA) * 76) + corner.dy * scatter;
+      const rotY = -sinA * (N <= 2 ? 16 : 24) + corner.ry * scatter;
+      const rotX = N === 1 ? 0 : -5 - (1 - cosA) * 4;
+      const rotZ = corner.rz * scatter;
+      const depthNorm = (cosA + 1) / 2;
+      const scale = (N === 1 ? 1.0 : 0.56 + 0.34 * depthNorm) * (1 - 0.3 * scatter);
+      const opacity = (N === 1 ? 1 : 0.56 + 0.44 * depthNorm) * (1 - 0.85 * scatter);
+      const zIdx = Math.round(50 + 50 * cosA);
+
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      card.style.opacity = opacity.toFixed(2);
+      card.style.zIndex = String(zIdx);
+    }
+
+    if (bestIdx !== lastActiveCardIdx) {
+      lastActiveCardIdx = bestIdx;
+      for (let idx = 0; idx < N; idx++) {
+        visibleCards[idx].classList.toggle('is-center-card', idx === bestIdx);
       }
-    });
-
-    // Update Bottom Indicator Bar & Quick Flip Action
-    if (deckIndicatorText) {
-      if (activeDeck === '1') {
-        deckIndicatorText.innerHTML = '<i class="fa-solid fa-layer-group"></i> VIEWING DECK 01 // PROJECTS #01 - #03';
-        if (deckQuickFlipText) deckQuickFlipText.textContent = 'SWITCH TO PROJECTS #04 - #06';
-        if (deckQuickFlipIcon) deckQuickFlipIcon.className = 'fa-solid fa-arrow-right';
-      } else if (activeDeck === '2') {
-        deckIndicatorText.innerHTML = '<i class="fa-solid fa-layer-group"></i> VIEWING DECK 02 // PROJECTS #04 - #06';
-        if (deckQuickFlipText) deckQuickFlipText.textContent = 'SWITCH TO PROJECTS #01 - #03';
-        if (deckQuickFlipIcon) deckQuickFlipIcon.className = 'fa-solid fa-arrow-left';
-      } else {
-        deckIndicatorText.innerHTML = '<i class="fa-solid fa-layer-group"></i> VIEWING ALL 06 PROJECTS // FULL MATRIX';
-        if (deckQuickFlipText) deckQuickFlipText.textContent = 'VIEW DECK 01';
-        if (deckQuickFlipIcon) deckQuickFlipIcon.className = 'fa-solid fa-table-cells-large';
+      if (deckIndicatorText) {
+        const activeCard = visibleCards[bestIdx];
+        const projTitle = activeCard.querySelector('.proj-name')?.textContent || 'Project';
+        const projNum = activeCard.querySelector('.proj-index')?.textContent || `#0${bestIdx + 1}`;
+        deckIndicatorText.innerHTML = `<i class="fa-solid fa-arrows-spin"></i> TOP-ANGLE 3D ORBIT &bull; ${projNum} / ${String(N).padStart(2, '0')} (${projTitle})`;
       }
     }
   }
 
-  // Deck Buttons (Deck 01, Deck 02, All)
-  deckBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeDeck = btn.getAttribute('data-deck');
-      renderProjectsDisplay();
-      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-    });
-  });
+  function animateCircularCarousel() {
+    const gate2 = document.getElementById('gate-2');
+    const isGate2Active = gate2 && gate2.classList.contains('active-gate');
+    const isModalOpen = modalBackdrop && modalBackdrop.classList.contains('open');
+    const now = performance.now();
 
-  // Previous / Next Deck Arrows
-  if (prevDeckBtn) {
-    prevDeckBtn.addEventListener('click', () => {
-      activeDeck = activeDeck === '2' ? '1' : (activeDeck === '1' ? '2' : '1');
-      renderProjectsDisplay();
+    // Trigger dramatic corner-to-center assembly whenever user enters Projects page
+    if (isGate2Active && !wasGate2Active) {
+      wasGate2Active = true;
+      assembleProgress = 0;
+      assembleStartTime = now;
+      currentOrbit = 0;
+      targetOrbit = 0;
+    } else if (!isGate2Active && wasGate2Active) {
+      wasGate2Active = false;
+      assembleProgress = 0;
+    }
+
+    if (isGate2Active && assembleProgress < 1) {
+      assembleProgress = Math.min(1, (now - assembleStartTime) / ASSEMBLE_DURATION);
+    }
+
+    // Begin circular top-angle orbit smoothly once cards assemble into the center ring
+    if (isGate2Active && assembleProgress >= 0.98 && autoOrbit && !isHoveringCarousel && !isDraggingCarousel && !isModalOpen && visibleCards.length > 1) {
+      targetOrbit += 0.0048;
+    }
+
+    currentOrbit += (targetOrbit - currentOrbit) * 0.092;
+    if (isGate2Active || Math.abs(targetOrbit - currentOrbit) > 0.001) {
+      updateCircularCarouselLayout();
+    }
+
+    requestAnimationFrame(animateCircularCarousel);
+  }
+
+  function renderProjectsDisplay() {
+    visibleCards = [];
+    projectCards.forEach(card => {
+      const cardCat = card.getAttribute('data-category');
+      const matchesCategory = (activeCategory === 'all' || cardCat === activeCategory);
+      if (matchesCategory) {
+        card.style.display = 'flex';
+        visibleCards.push(card);
+      } else {
+        card.style.display = 'none';
+        card.classList.remove('is-center-card');
+      }
+    });
+
+    currentOrbit = 0;
+    targetOrbit = 0;
+    lastActiveCardIdx = -1;
+    assembleProgress = 1;
+    updateCircularCarouselLayout();
+  }
+
+  function rotateCarouselStep(step) {
+    if (visibleCards.length <= 1) return;
+    targetOrbit = Math.round(targetOrbit) + step;
+    if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+  }
+
+  window.__focusProjectCard = function(cardEl) {
+    const idx = visibleCards.indexOf(cardEl);
+    if (idx === -1 || visibleCards.length <= 1) return;
+    const N = visibleCards.length;
+    const currentNorm = mod(Math.round(targetOrbit), N);
+    let delta = idx - currentNorm;
+    if (delta > N / 2) delta -= N;
+    if (delta < -N / 2) delta += N;
+    targetOrbit = Math.round(targetOrbit) + delta;
+    if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+  };
+
+  if (carouselStage) {
+    carouselStage.addEventListener('mouseenter', () => {
+      isHoveringCarousel = true;
+    });
+
+    carouselStage.addEventListener('mouseleave', () => {
+      isHoveringCarousel = false;
+      isDraggingCarousel = false;
+    });
+
+    // Rotate project cards horizontally via Shift+Wheel or horizontal trackpad swipe,
+    // leaving normal vertical scroll free to navigate to adjacent sections!
+    carouselStage.addEventListener('wheel', (e) => {
+      if (visibleCards.length <= 1) return;
+      const isHorizontalIntent = e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2);
+      if (!isHorizontalIntent) {
+        return; // Allow normal vertical page scrolling to exit/enter Projects cleanly
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      targetOrbit += delta * 0.0018;
+
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = setTimeout(() => {
+        targetOrbit = Math.round(targetOrbit);
+      }, 240);
+    }, { passive: false });
+
+    // Drag & touch swipe horizontal rotation
+    carouselStage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a')) return;
+      isDraggingCarousel = true;
+      dragStartX = e.clientX;
+      dragStartOrbit = targetOrbit;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingCarousel || visibleCards.length <= 1) return;
+      const dx = e.clientX - dragStartX;
+      targetOrbit = dragStartOrbit - dx / 180;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingCarousel) return;
+      isDraggingCarousel = false;
+      targetOrbit = Math.round(targetOrbit);
+    });
+  }
+
+  if (orbitAutoBtn) {
+    orbitAutoBtn.addEventListener('click', () => {
+      autoOrbit = !autoOrbit;
+      orbitAutoBtn.classList.toggle('active', autoOrbit);
+      orbitAutoBtn.innerHTML = autoOrbit
+        ? '<i class="fa-solid fa-rotate"></i> AUTO ORBIT: ON'
+        : '<i class="fa-solid fa-pause"></i> AUTO ORBIT: OFF';
       if (typeof soundEngine !== 'undefined') soundEngine.playClick();
     });
+  }
+
+  if (prevDeckBtn) {
+    prevDeckBtn.addEventListener('click', () => rotateCarouselStep(-1));
   }
 
   if (nextDeckBtn) {
-    nextDeckBtn.addEventListener('click', () => {
-      activeDeck = activeDeck === '1' ? '2' : (activeDeck === '2' ? '1' : '2');
-      renderProjectsDisplay();
-      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-    });
+    nextDeckBtn.addEventListener('click', () => rotateCarouselStep(1));
   }
 
-  // Bottom Deck Quick Flip Button
   if (deckQuickFlipBtn) {
-    deckQuickFlipBtn.addEventListener('click', () => {
-      activeDeck = activeDeck === '1' ? '2' : '1';
-      renderProjectsDisplay();
-      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-      if (typeof showToast === 'function') {
-        showToast(activeDeck === '2' ? 'Displaying Projects #04 - #06 (WorkSessionTracker, Retail, AutoMLFE)' : 'Displaying Projects #01 - #03 (Svarsh Tech, LMS, CyberGuard)');
-      }
-    });
+    deckQuickFlipBtn.addEventListener('click', () => rotateCarouselStep(1));
   }
 
-  // Category Filter Buttons
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-
       activeCategory = btn.getAttribute('data-filter');
-      // If user filters by specific category, open all decks to ensure matches are visible
-      if (activeCategory !== 'all') {
-        activeDeck = 'all';
-      }
       renderProjectsDisplay();
       if (typeof soundEngine !== 'undefined') soundEngine.playClick();
     });
   });
 
-  // Initial render with Deck 1 active
+  window.addEventListener('resize', () => {
+    refreshCarouselMetrics();
+    updateCircularCarouselLayout();
+  });
+
+  refreshCarouselMetrics();
   renderProjectsDisplay();
+  requestAnimationFrame(animateCircularCarousel);
 
   // ============================================================
   // 3. NAVIGATION CLICK SHORTCUTS (Z-AXIS DIVE)
   // ============================================================
   const diveStartBtn = document.getElementById('diveStartBtn');
   const quickProjectsBtn = document.getElementById('quickProjectsBtn');
+  const heroConnectBtn = document.getElementById('heroConnectBtn');
   const launchLabBtn = document.getElementById('launchLabBtn');
   const surfaceJumpBtn = document.getElementById('surfaceJumpBtn');
   const warpToOriginBtn = document.getElementById('warpToOriginBtn');
   const diveNextBtn = document.getElementById('diveNextBtn');
+  const gateJumpLinks = document.querySelectorAll('[data-gate-jump]');
+
+  gateJumpLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetGate = parseInt(link.getAttribute('data-gate-jump'), 10);
+      if (!isNaN(targetGate) && depthEngine) {
+        depthEngine.jumpToGate(targetGate);
+      }
+    });
+  });
 
   if (diveStartBtn) {
     diveStartBtn.addEventListener('click', () => {
@@ -423,6 +612,12 @@ def execute_automl_pipeline(df, target_col):
   if (quickProjectsBtn) {
     quickProjectsBtn.addEventListener('click', () => {
       if (depthEngine) depthEngine.jumpToGate(2);
+    });
+  }
+
+  if (heroConnectBtn) {
+    heroConnectBtn.addEventListener('click', () => {
+      if (depthEngine) depthEngine.jumpToGate(5);
     });
   }
 
@@ -475,86 +670,26 @@ def execute_automl_pipeline(df, target_col):
         const isEnabled = soundEngine.toggle();
         if (isEnabled) {
           audioIcon.className = 'fa-solid fa-volume-high';
-          audioText.textContent = 'AUDIO: ON';
-          showToast('Audio Synthesizer: ONLINE');
+          if (audioText) audioText.textContent = 'Sound';
+          showToast('UI Audio: Enabled');
           soundEngine.playClick();
         } else {
           audioIcon.className = 'fa-solid fa-volume-xmark';
-          audioText.textContent = 'AUDIO: OFF';
-          showToast('Audio Synthesizer: MUTED');
+          if (audioText) audioText.textContent = 'Muted';
+          showToast('UI Audio: Muted');
         }
       }
     });
   }
 
   // ============================================================
-  // 5. THEME SWITCHER & DYNAMIC MULTI-COLOR ROTATION
+  // 5. UNIFIED PEARL WHITE 3D GLASSMORPHISM THEME
   // ============================================================
-  const themePickerBtn = document.getElementById('themePickerBtn');
-  const themeDropdown = document.getElementById('themeDropdown');
-  const themeOptions = document.querySelectorAll('.theme-opt');
-
-  const colorHexMap = {
-    purple: '#a855f7',
-    black: '#ffffff',
-    white: '#0f172a',
-    cyan: '#00f0ff',
-    crimson: '#ff0055',
-    green: '#00ff66',
-    amber: '#ffaa00'
-  };
-
-  function applyTheme(color, showNotification = false) {
-    document.body.className = `theme-${color}`;
-    document.documentElement.className = `theme-${color}`;
-
-    themeOptions.forEach(opt => {
-      if (opt.getAttribute('data-color') === color) {
-        opt.classList.add('active');
-      } else {
-        opt.classList.remove('active');
-      }
-    });
-
-    const hex = colorHexMap[color] || '#a855f7';
-    if (typeof cyberCursor !== 'undefined' && cyberCursor) {
-      cyberCursor.setThemeColor(hex);
-    }
-    if (typeof motionTunnel !== 'undefined' && motionTunnel) {
-      motionTunnel.setTheme(color);
-    }
-
-    if (showNotification && typeof showToast === 'function') {
-      showToast(`Interface Theme calibrated: ${color.toUpperCase()}`);
-    }
+  document.body.className = 'theme-pearl';
+  document.documentElement.className = 'theme-pearl';
+  if (typeof cyberCursor !== 'undefined' && cyberCursor) {
+    cyberCursor.setThemeColor('#2563EB');
   }
-
-  // Initialize theme from login count rotation sequence
-  const initialTheme = window.__INITIAL_THEME__ || 'white';
-  applyTheme(initialTheme, false);
-
-  if (themePickerBtn && themeDropdown) {
-    themePickerBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      themeDropdown.classList.toggle('open');
-      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!themeDropdown.contains(e.target) && e.target !== themePickerBtn) {
-        themeDropdown.classList.remove('open');
-      }
-    });
-  }
-
-  themeOptions.forEach(opt => {
-    opt.addEventListener('click', () => {
-      const color = opt.getAttribute('data-color');
-      applyTheme(color, true);
-      if (themeDropdown) themeDropdown.classList.remove('open');
-      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
-    });
-  });
 
   // ============================================================
   // 6. COPY EMAIL & PHONE CLIPBOARD
@@ -642,13 +777,44 @@ def execute_automl_pipeline(df, target_col):
     });
   }
 
+  // Interactive Skill Rack Plates + Contact Focus Role Chips
+  const rackPlates = document.querySelectorAll('.skill-rack-plate');
+  rackPlates.forEach((plate) => {
+    plate.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasFocused = plate.classList.contains('is-focused-plate');
+      rackPlates.forEach((p) => p.classList.remove('is-focused-plate'));
+      if (!wasFocused) plate.classList.add('is-focused-plate');
+      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.skill-rack-plate')) {
+      rackPlates.forEach((p) => p.classList.remove('is-focused-plate'));
+    }
+  });
+
+  const topicChips = document.querySelectorAll('#contactRoleChips .topic-chip');
+  const senderSubjectSelect = document.getElementById('senderSubject');
+  topicChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      topicChips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      if (senderSubjectSelect) {
+        senderSubjectSelect.value = chip.getAttribute('data-topic') || 'Full Stack Web Development';
+      }
+      if (typeof soundEngine !== 'undefined') soundEngine.playClick();
+    });
+  });
+
   // ============================================================
   // 8. 3D TILT EFFECT ON CARDS ([data-tilt]) - CACHED TO PREVENT REFLOW
   // ============================================================
-  const tiltElements = document.querySelectorAll('[data-tilt]');
+  const tiltElements = document.querySelectorAll('[data-tilt]:not(.project-card)');
 
   tiltElements.forEach(card => {
     let rect = null;
+    const isHeroProfileCard = card.classList.contains('hero-image-card');
 
     card.addEventListener('mouseenter', () => {
       rect = card.getBoundingClientRect();
@@ -662,10 +828,13 @@ def execute_automl_pipeline(df, target_col):
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
 
-      const rotateX = ((y - centerY) / centerY) * -5;
-      const rotateY = ((x - centerX) / centerX) * 5;
+      const baseRotateY = isHeroProfileCard ? -12 : 0;
+      const baseRotateX = isHeroProfileCard ? 4 : 0;
+      const baseRotateZ = isHeroProfileCard ? 4 : 0;
+      const rotateX = baseRotateX + ((y - centerY) / centerY) * -5;
+      const rotateY = baseRotateY + ((x - centerX) / centerX) * 5;
 
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
+      card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${baseRotateZ}deg) scale3d(1.015, 1.015, 1.015)`;
     });
 
     card.addEventListener('mouseleave', () => {
@@ -698,9 +867,9 @@ def execute_automl_pipeline(df, target_col):
   const heroPhotoUpload = document.getElementById('heroPhotoUpload');
   const heroProfileImg = document.getElementById('heroProfileImg');
 
-  // Load custom photo if saved by user, otherwise display official uploaded portrait
+  // Load custom photo if explicitly saved via v2 uploader, otherwise display S.Sanjay's portrait
   try {
-    const savedPhoto = localStorage.getItem('sanjay_hero_photo');
+    const savedPhoto = localStorage.getItem('sanjay_custom_hero_photo_v2');
     if (savedPhoto && savedPhoto.startsWith('data:image') && heroProfileImg) {
       heroProfileImg.src = savedPhoto;
     } else if (heroProfileImg) {
@@ -725,10 +894,10 @@ def execute_automl_pipeline(df, target_col):
       reader.onload = (event) => {
         const rawData = event.target.result;
 
-        // Downscale image using canvas to ensure it fits comfortably within localStorage quota
+        // Downscale image using canvas so it stays crisp and fits within localStorage quota
         const img = new Image();
         img.onload = () => {
-          const maxDim = 380;
+          const maxDim = 760;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -745,16 +914,19 @@ def execute_automl_pipeline(df, target_col):
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const compressedData = canvas.toDataURL('image/jpeg', 0.85);
+          const compressedData = canvas.toDataURL('image/jpeg', 0.88);
 
           heroProfileImg.src = compressedData;
+          if (window.heroPortraitCard3D && typeof window.heroPortraitCard3D.setPortraitSource === 'function') {
+            window.heroPortraitCard3D.setPortraitSource(compressedData);
+          }
           try {
-            localStorage.setItem('sanjay_hero_photo', compressedData);
+            localStorage.setItem('sanjay_custom_hero_photo_v2', compressedData);
           } catch (storageErr) {
             console.warn('Could not persist image to localStorage:', storageErr);
           }
 
-          showToast('Profile photo updated & bio-metric synchronized!');
+          showToast('Profile photo updated in 3D glass card!');
           if (typeof soundEngine !== 'undefined') soundEngine.playPoint();
         };
         img.src = rawData;

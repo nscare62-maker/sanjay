@@ -1,13 +1,13 @@
 /**
- * Sanjay S - Portfolio Core Data
+ * S.Sanjay - Portfolio Core Data
  * B.Tech AIDS 2nd Year, Gojan School of Business and Technology
  * Full Stack Developer • Data Analyst • Game Developer
  */
 
 const PORTFOLIO_DATA = {
   profile: {
-    name: "Sanjay S",
-    tagline: "Full Stack Developer • Data Analyst • Game Developer",
+    name: "S.Sanjay",
+    tagline: "Full Stack Developer • App Developer • Data Analyst • Game Developer",
     degree: "B.Tech Artificial Intelligence and Data Science (AIDS)",
     year: "2nd Year",
     institution: "Gojan School of Business and Technology",
@@ -17,141 +17,205 @@ const PORTFOLIO_DATA = {
     email: "nscare62@gmail.com",
     github: "https://github.com",
     linkedin: "https://linkedin.com",
-    bio: "Passionate B.Tech AIDS 2nd-year undergraduate at Gojan School of Business and Technology. Specialized in engineering modern full-stack web applications, extracting actionable predictive patterns from complex data streams, and building interactive, physics-driven 2D/3D game engines."
+    bio: "B.Tech AI & Data Science builder crafting full-stack web platforms, mobile apps, ML analytics tools, and interactive 3D games."
   },
 
   projects: [
     {
       id: "svarsh-tech",
-      name: "Svarsh Technology Website",
+      name: "Svarsh Technologies",
       category: "fullstack",
-      badge: "Corporate Web Tech",
+      badge: "Fabrication Store",
       index: "01",
-      tagline: "Modern Agency & Technology Services Web Architecture",
-      summary: "High-performance corporate web presence engineered for Svarsh Technology, featuring dynamic service showcases, client inquiry pipelines, responsive mobile-first architecture, and sub-second load times.",
-      techStack: ["React.js", "Node.js", "Express", "Tailwind CSS", "RESTful APIs", "MongoDB"],
+      image: "assets/projects/01-svarsh.svg",
+      tagline: "3D Printers, Laser Engravers & Robotics Storefront",
+      summary: "Production fabrication e-commerce platform for Svarsh Technologies showcasing industrial 3D printers, laser engravers, and robotic arms with custom ordering workflows.",
+      techStack: ["React.js", "Tailwind CSS", "E-Commerce", "UI/UX"],
       features: [
-        "Interactive services matrix with dynamic pricing & quote calculation",
-        "Automated client consultation booking & inquiry management system",
-        "Optimized Core Web Vitals achieving 99+ Lighthouse performance scores",
-        "Micro-animations and responsive fluid layout across all device viewports"
+        "Interactive equipment catalog with custom build specs",
+        "Responsive product configurator & direct inquiry checkout",
+        "Clean industrial pearl-light layout tuned for conversion"
       ],
-      architecture: "Decoupled Single Page Application (SPA) consuming a modular Express REST API backend with rate-limiting, CORS security headers, and MongoDB cluster persistence.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Component-driven SPA hosted on GitHub Pages with responsive product cards and stateful cart interactions.",
+      liveDemoUrl: "https://savarshtechnologies.github.io/e-commerce-/"
     },
     {
-      id: "svarsh-ecom-lms",
-      name: "Svarsh E-commerce & LMS App",
-      category: "fullstack",
-      badge: "E-Commerce & LMS Hybrid",
+      id: "ecom-graph-rec",
+      name: "E-Com Graph Recommender",
+      category: "ai-data",
+      badge: "Graph AI Engine",
       index: "02",
-      tagline: "Unified Digital Commerce & Learning Management System",
-      summary: "Comprehensive enterprise hybrid platform combining an online product shopping experience with a full-fledged Learning Management System (LMS) for course enrollment, video lessons, and student progress tracking.",
-      techStack: ["MERN Stack", "React", "Redux Toolkit", "Node.js", "JWT Auth", "Cloudinary"],
+      image: "assets/projects/02-ecom-graph.svg",
+      tagline: "Graph Neural Network Product Recommendations",
+      summary: "AI-powered e-commerce recommendation engine modeling user-item interaction graphs to surface real-time personalized shopping matches.",
+      techStack: ["Python", "Graph Neural Nets", "FastAPI", "React"],
       features: [
-        "Dual-engine architecture: Unified storefront and interactive course portal",
-        "Role-based access control (Student, Instructor, and Admin dashboards)",
-        "Interactive video player with auto-saved timestamps and quiz assessments",
-        "Real-time cart synchronization, discount coupons, and checkout workflow"
+        "Bipartite user-product graph embeddings for related items",
+        "Real-time collaborative filtering & cold-start ranking",
+        "Interactive storefront preview powered by similarity weights"
       ],
-      architecture: "Full-Stack Node/Express server with JWT session verification, Cloudinary CDN asset pipelines, and normalized MongoDB document relationships for courses and orders.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Graph inference API hosted on Render paired with an interactive frontend client.",
+      liveDemoUrl: "https://ecom-graph-rec-lbw9.onrender.com"
     },
     {
       id: "cyberguard",
       name: "CyberGuard App",
       category: "security",
-      badge: "Cyber Security & Threat Intel",
+      badge: "Cyber Security",
       index: "03",
-      tagline: "Real-time Threat Monitoring & Vulnerability Auditing Dashboard",
-      summary: "Proactive cybersecurity telemetry dashboard designed to identify network anomalies, audit endpoint vulnerabilities, score security postures, and simulate defense mechanisms against unauthorized intrusions.",
-      techStack: ["Python", "Node.js", "WebSockets", "Chart.js", "Tailwind CSS", "Security APIs"],
+      image: "assets/projects/03-cyberguard.svg",
+      tagline: "Real-Time Threat Monitor & Security Auditing",
+      summary: "Proactive cybersecurity telemetry dashboard for auditing endpoint vulnerabilities, flagging suspicious traffic patterns, and scoring system security posture.",
+      techStack: ["Python", "Node.js", "WebSockets", "Security"],
       features: [
-        "Real-time simulated network packet inspector with anomaly detection alerts",
-        "Vulnerability rating matrix with automated CVE lookup and patch guidance",
-        "Interactive threat radar detecting brute-force patterns and suspicious IPs",
-        "Automated audit compliance reporting with downloadable PDF summaries"
+        "Real-time anomaly alerts & packet inspection telemetry",
+        "Vulnerability posture ratings with guided remediation",
+        "Automated security compliance audit export"
       ],
-      architecture: "Event-driven WebSocket streaming engine piping telemetry signals into a reactive frontend dashboard with high-frequency Canvas/Chart visualizers.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Event-driven WebSocket telemetry backend feeding reactive chart & radar components.",
+      liveDemoUrl: "#"
     },
     {
       id: "worksession",
-      name: "WorkSessionTracker App",
+      name: "WorkSessionTracker",
       category: "productivity",
-      badge: "Productivity & Time Analytics",
+      badge: "Productivity Suite",
       index: "04",
-      tagline: "High-Precision Work Session & Focus Analytics Suite",
-      summary: "Productivity intelligence tool that tracks deep work sessions, monitors study intervals, calculates focus efficiency scores, and visualizes longitudinal productivity heatmaps.",
-      techStack: ["React.js", "Local Cache / IndexedDB", "Web Workers", "Canvas Charts", "CSS Grid"],
+      image: "assets/projects/04-worksession.svg",
+      tagline: "Precision Focus Timer & Analytics Heatmaps",
+      summary: "Offline-first productivity tool tracking deep-work blocks, focus scores, and longitudinal streak heatmaps with drift-free Web Worker timing.",
+      techStack: ["React.js", "Web Workers", "IndexedDB"],
       features: [
-        "Configurable Pomodoro cycles and open-ended flow session timers",
-        "Tag-based categorical logging with distraction-level scoring",
-        "Interactive weekly & monthly productivity heatmaps (GitHub contribution style)",
-        "Offline-first capability with instant local persistence and zero latency"
+        "Custom Pomodoro & deep-focus interval timers",
+        "Contribution-style daily & weekly focus heatmaps",
+        "Zero-latency local persistence with session tags"
       ],
-      architecture: "Client-side state architecture utilizing Web Workers for drift-free background interval timing and IndexedDB for instantaneous local session indexing.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Drift-free background Web Worker timer paired with local IndexedDB state indexing.",
+      liveDemoUrl: "#"
     },
     {
       id: "retail-web",
-      name: "Retail Website",
-      category: "fullstack",
-      badge: "Commerce Retail Engine",
+      name: "Retail Demand Intelligence",
+      category: "ai-data",
+      badge: "TFT Forecasting",
       index: "05",
-      tagline: "Omnichannel Modern Retail & Inventory Management Platform",
-      summary: "Next-gen retail storefront featuring multi-criteria faceted filtering, instant SKU search, live inventory updates, intuitive cart interactions, and frictionless checkout flows.",
-      techStack: ["React", "TypeScript", "Node.js", "Express", "Tailwind CSS", "MongoDB"],
+      image: "assets/projects/05-retail-demand.svg",
+      tagline: "Temporal Fusion Transformer Demand Forecasting",
+      summary: "Retail analytics suite powered by Temporal Fusion Transformers (TFT) to forecast SKU demand trends, reduce stockouts, and accelerate inventory planning.",
+      techStack: ["TFT AI", "React", "Forecasting", "REST API"],
       features: [
-        "Sub-millisecond product filtering across categories, price, and ratings",
-        "Dynamic cart drawer with automatic stock check and tax calculations",
-        "Interactive order status tracker with progress timeline visuals",
-        "Mobile-optimized touch gestures for browsing product imagery"
+        "Multi-horizon retail demand forecasting dashboards",
+        "Inventory stockout risk indicators & SKU analytics",
+        "High-clarity data visualization for store planners"
       ],
-      architecture: "Scalable REST architecture backed by MongoDB indexing for rapid search queries, optimized image lazy-loading, and responsive CSS grid viewports.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Decoupled React frontend communicating with transformer-based forecasting endpoints.",
+      liveDemoUrl: "https://retail-demand-frontend.onrender.com"
     },
     {
       id: "automlfe",
-      name: "AutoMLFE Website",
+      name: "AutoMLFE Suite",
       category: "ai-data",
-      badge: "AutoML & Feature Engineering",
+      badge: "AutoML Pipeline",
       index: "06",
-      tagline: "Automated Machine Learning & Feature Engineering Web Suite",
-      summary: "Advanced AI/Data Science web platform that accepts raw tabular datasets, automatically performs exploratory data analysis, synthesizes engineered features, benchmarks candidate ML models, and outputs predictive metrics.",
-      techStack: ["Python", "Flask / FastAPI", "Pandas", "Scikit-Learn", "NumPy", "Plotly / Canvas"],
+      image: "assets/projects/06-automlfe.svg",
+      tagline: "Automated Feature Engineering & Model Benchmark",
+      summary: "End-to-end AutoML web workspace performing automated feature synthesis, data imputation, and side-by-side Random Forest / XGBoost benchmarking.",
+      techStack: ["Python", "Scikit-Learn", "FastAPI", "Pandas"],
       features: [
-        "Automated missing value imputation, categorical encoding, and feature scaling",
-        "Algorithmic feature synthesis (polynomial combinations, interaction terms)",
-        "Leaderboard comparing Random Forest, XGBoost, and Logistic Regression models",
-        "Interactive correlation heatmaps and ROC/AUC curve visualizers"
+        "Automated missing-value handling & feature scaling",
+        "Polynomial & interaction feature synthesis",
+        "Live multi-model leaderboard & ROC evaluation"
       ],
-      architecture: "FastAPI computational backend executing Scikit-Learn pipelines asynchronously with WebSocket status updates delivered to a modern reactive frontend.",
-      liveDemoUrl: "#",
-      githubUrl: "#"
+      architecture: "Asynchronous Python FastAPI ML execution pipeline with interactive metrics visualization.",
+      liveDemoUrl: "#"
+    },
+    {
+      id: "hvid",
+      name: "HVID Identity Platform",
+      category: "security",
+      badge: "Identity Trust",
+      index: "07",
+      image: "assets/projects/07-hvid.svg",
+      tagline: "Identity Confirmation & Trust Infrastructure",
+      summary: "Identity confirmation infrastructure built to verify real identities, strengthen individual and business onboarding trust, and monitor verification status.",
+      techStack: ["Full Stack", "Auth Trust", "Identity API", "Node.js"],
+      features: [
+        "Dedicated individual, business & admin trust portals",
+        "Fast real-time identity confirmation checks",
+        "Privacy-first verification audit trail"
+      ],
+      architecture: "Modular verification web platform deployed on Render with role-separated workflows.",
+      liveDemoUrl: "https://hvid.onrender.com"
+    },
+    {
+      id: "vortex-edge",
+      name: "VORTEX EDGE Cloud",
+      category: "ai-data",
+      badge: "Edge Cloud AI",
+      index: "08",
+      image: "assets/projects/08-vortex-edge.svg",
+      tagline: "Industrial Edge Anomaly Detection Platform",
+      summary: "Edge-cloud monitoring platform detecting real-time industrial telemetry anomalies and operational drift before equipment failures occur.",
+      techStack: ["Edge AI", "Cloud Telemetry", "Anomaly Detection"],
+      features: [
+        "Low-latency edge sensor anomaly scoring",
+        "Live industrial operational telemetry dashboard",
+        "Proactive drift & fault detection alerts"
+      ],
+      architecture: "Edge-cloud analytics web platform processing continuous sensor streams on Render.",
+      liveDemoUrl: "https://edgecloud.onrender.com"
+    },
+    {
+      id: "healthchain",
+      name: "HealthChain IoMT",
+      category: "security",
+      badge: "Healthcare Web3",
+      index: "09",
+      image: "assets/projects/09-healthchain.svg",
+      tagline: "Blockchain Privacy-Preserving IoMT Healthcare",
+      summary: "Privacy-preserving Internet of Medical Things (IoMT) platform combining blockchain integrity with encrypted medical device telemetry sharing.",
+      techStack: ["Blockchain", "IoMT", "Privacy Security", "Web App"],
+      features: [
+        "Tamper-evident medical data integrity via blockchain",
+        "Privacy-preserving patient telemetry permissions",
+        "Real-time IoMT health stream dashboard"
+      ],
+      architecture: "Secure IoMT telemetry workflow integrating cryptographic verification and Render web delivery.",
+      liveDemoUrl: "https://med-1-5ayw.onrender.com"
+    },
+    {
+      id: "apex-cargame",
+      name: "Apex 3D Car Racing",
+      category: "games",
+      badge: "3D WebGL Game",
+      index: "10",
+      image: "assets/projects/10-cargame.svg",
+      tagline: "Three.js Hypercar Mega-Garage & GP Racing Game",
+      summary: "Real-time Three.js 3D motorsport racing simulator featuring a 22-car interactive walk-around mega-garage, career Grand Prix circuits, dynamic weather, and custom physics.",
+      techStack: ["Three.js", "WebGL", "JavaScript", "Game Physics"],
+      features: [
+        "Interactive 22-car 3D showroom with paint customization & walk mode",
+        "Multi-lap Grand Prix AI & obstacle circuits with live HUD telemetry",
+        "Custom Procedural Web Audio engine & persistent career progression"
+      ],
+      architecture: "Real-time Three.js WebGL rendering pipeline with custom vehicle physics and browser audio synthesis.",
+      liveDemoUrl: "https://nscare62-maker.github.io/cargame/"
     }
   ],
 
   gates: [
-    { index: 0, z: 0, name: "GATE 0 // ENTRANCE VECTOR", title: "Identity & Origin" },
-    { index: 1, z: 1500, name: "GATE 1 // PROFILE DOSSIER", title: "B.Tech AIDS Profile" },
-    { index: 2, z: 3000, name: "GATE 2 // PROJECT PORTALS", title: "Flagship Projects (6)" },
-    { index: 3, z: 4500, name: "GATE 3 // ARSENAL MATRIX", title: "Technical Skills" },
-    { index: 4, z: 6000, name: "GATE 4 // INTERACTIVE LAB", title: "Game & Data Lab" },
-    { index: 5, z: 7500, name: "GATE 5 // QUANTUM UPLINK", title: "Contact Terminal" }
+    { index: 0, z: 0, name: "GATE 0 // HOME HERO", title: "Identity & Origin" },
+    { index: 1, z: 1500, name: "GATE 1 // ABOUT PROFILE", title: "B.Tech AIDS Profile" },
+    { index: 2, z: 3000, name: "GATE 2 // FEATURED PROJECTS", title: "Flagship Projects (10)" },
+    { index: 3, z: 4500, name: "GATE 3 // TECHNICAL SKILLS", title: "Technical Skills" },
+    { index: 4, z: 6000, name: "GATE 4 // EXPERIENCE & LAB", title: "Game & Data Lab" },
+    { index: 5, z: 7500, name: "GATE 5 // CONTACT TERMINAL", title: "Contact Terminal" }
   ]
 };
 
-// Global exports for browser and node environments
 if (typeof window !== 'undefined') {
   window.PORTFOLIO_DATA = PORTFOLIO_DATA;
 }
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = PORTFOLIO_DATA;
 }
-

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg-04" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7faff"/>
+      <stop offset="55%" stop-color="#eaf1fc"/>
+      <stop offset="100%" stop-color="#dce8fb"/>
+    </linearGradient>
+    <linearGradient id="blue-04" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="chrome-04" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <pattern id="grid-04" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(37,99,235,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg-04)"/>
+  <rect width="800" height="420" fill="url(#grid-04)"/>
+  <circle cx="670" cy="70" r="140" fill="rgba(147,197,253,0.28)"/>
+  <circle cx="130" cy="360" r="130" fill="rgba(56,189,248,0.16)"/>
+  
+    <rect x="90" y="74" width="620" height="272" rx="22" fill="rgba(255,255,255,0.88)" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="255" cy="210" r="88" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="8"/>
+    <path d="M255 122 A88 88 0 1 1 174 246" fill="none" stroke="url(#blue-04)" stroke-width="10" stroke-linecap="round"/>
+    <text x="255" y="218" text-anchor="middle" font-family="Inter, sans-serif" font-size="26" font-weight="800" fill="#0f172a">45:00</text>
+    <g fill="url(#blue-04)">
+      <rect x="405" y="205" width="32" height="72" rx="8" opacity="0.45"/>
+      <rect x="455" y="175" width="32" height="102" rx="8" opacity="0.68"/>
+      <rect x="505" y="140" width="32" height="137" rx="8" opacity="0.88"/>
+      <rect x="555" y="118" width="32" height="159" rx="8"/>
+      <rect x="605" y="158" width="32" height="119" rx="8" opacity="0.72"/>
+    </g>
+  
+  <rect x="28" y="24" rx="12" ry="12" width="176" height="28" fill="rgba(255,255,255,0.88)" stroke="rgba(148,163,184,0.45)"/>
+  <circle cx="46" cy="38" r="5" fill="#2563eb"/>
+  <text x="60" y="42" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b" letter-spacing="0.8">PRODUCTIVITY</text>
+  <text x="28" y="392" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#475569">WorkSession Focus Suite</text>
+</svg>

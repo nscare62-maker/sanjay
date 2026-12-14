@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg-01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7faff"/>
+      <stop offset="55%" stop-color="#eaf1fc"/>
+      <stop offset="100%" stop-color="#dce8fb"/>
+    </linearGradient>
+    <linearGradient id="blue-01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="chrome-01" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <pattern id="grid-01" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(37,99,235,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg-01)"/>
+  <rect width="800" height="420" fill="url(#grid-01)"/>
+  <circle cx="670" cy="70" r="140" fill="rgba(147,197,253,0.28)"/>
+  <circle cx="130" cy="360" r="130" fill="rgba(56,189,248,0.16)"/>
+  
+    <rect x="90" y="76" width="620" height="270" rx="22" fill="rgba(255,255,255,0.86)" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="125" y="110" width="230" height="202" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <path d="M190 270 L190 190 L240 150 L290 190 L290 270 Z" fill="none" stroke="url(#blue-01)" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="240" cy="195" r="22" fill="url(#blue-01)" opacity="0.22"/>
+    <path d="M228 195 L252 195 M240 183 L240 207" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
+    <rect x="385" y="116" width="290" height="24" rx="8" fill="#1e293b"/>
+    <rect x="385" y="156" width="220" height="14" rx="7" fill="#94a3b8" opacity="0.5"/>
+    <rect x="385" y="182" width="265" height="14" rx="7" fill="#cbd5e1"/>
+    <rect x="385" y="218" width="128" height="38" rx="19" fill="url(#blue-01)"/>
+    <rect x="528" y="218" width="128" height="38" rx="19" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+    <circle cx="635" cy="128" r="7" fill="#38bdf8"/>
+  
+  <rect x="28" y="24" rx="12" ry="12" width="176" height="28" fill="rgba(255,255,255,0.88)" stroke="rgba(148,163,184,0.45)"/>
+  <circle cx="46" cy="38" r="5" fill="#2563eb"/>
+  <text x="60" y="42" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b" letter-spacing="0.8">FABRICATION TECH</text>
+  <text x="28" y="392" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#475569">Svarsh Technologies Storefront</text>
+</svg>
